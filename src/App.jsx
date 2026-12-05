@@ -29,6 +29,7 @@ const CustomerCreatePage = lazy(() => import("./pages/CustomerCreatePage"));
 const CustomerProfilePage = lazy(() => import("./pages/CustomerProfilePage"));
 const CustomerLoansPage = lazy(() => import("./pages/CustomerLoansPage"));
 const SalesInvoicesPage = lazy(() => import("./pages/SalesInvoicesPage"));
+const SalesAnalyticsPage = lazy(() => import("./pages/SalesAnalyticsPage"));
 const InvoiceCreatePage = lazy(() => import("./pages/InvoiceCreatePage"));
 const ScrapSalesPage = lazy(() => import("./pages/ScrapSalesPage"));
 const TreasuryVaultsPage = lazy(() => import("./pages/TreasuryVaultsPage"));
@@ -83,6 +84,7 @@ export default function App() {
     ? "/settings?tab=profile"
     : activeTab;
   const isFluidPage = [
+    "/reports",
     "/treasury",
     "/vault",
     "/vaults",
@@ -556,7 +558,7 @@ export default function App() {
         </select>
       </div>
       <main
-        className={`flex-1 overflow-visible w-full ${
+        className={`flex-1 overflow-y-auto w-full ${
           isFluidPage
             ? "px-6 pt-20 md:pt-24 pb-14 md:pb-16"
             : "px-[1px] max-w-7xl mx-auto pt-20 md:pt-24 pb-16"
@@ -1025,6 +1027,16 @@ export default function App() {
             element={
               <RequirePage page={pageForPath("/reports")}>
                 <Reports />
+              </RequirePage>
+            }
+          />
+          <Route
+            path="/reports/sales-analytics"
+            element={
+              <RequirePage page="reports">
+                <RequirePage page="sales">
+                  <SalesAnalyticsPage />
+                </RequirePage>
               </RequirePage>
             }
           />
