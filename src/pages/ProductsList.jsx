@@ -15,29 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import useDebounce from "../hooks/useDebounce";
 const includes = (value, term) =>
   String(value ?? "").toLowerCase().includes(term);
-const CATEGORY_TONES = [
-  {
-    header: "bg-blue-50",
-  },
-  {
-    header: "bg-cyan-50",
-  },
-  {
-    header: "bg-emerald-50",
-  },
-  {
-    header: "bg-amber-50",
-  },
-  {
-    header: "bg-violet-50",
-  },
-  {
-    header: "bg-rose-50",
-  },
-  {
-    header: "bg-teal-50",
-  },
-];
+const CATEGORY_HEADER_CLASS = "bg-slate-100";
 export default function ProductsList() {
   const { t } = useTranslation("products");
   const { can } = useAuth();
@@ -311,17 +289,13 @@ export default function ProductsList() {
         <div className="space-y-3">
           {filteredCategories.map((category) => {
             const unit = category.unit || "کارتن";
-            const tone =
-              CATEGORY_TONES[
-                Math.abs(Number(category.id) || 0) % CATEGORY_TONES.length
-              ];
             return (
               <section
                 key={category.id}
                 className="overflow-hidden rounded-card border border-gray-200 bg-white"
               >
                 <header
-                  className={`flex flex-col gap-3 border-b border-gray-200 ${tone.header} px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5`}
+                  className={`flex flex-col gap-3 border-b border-gray-200 ${CATEGORY_HEADER_CLASS} px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5`}
                 >
                   <div className="flex min-w-0 items-center">
                     <div className="min-w-0">
@@ -405,7 +379,7 @@ export default function ProductsList() {
                               <span
                                 dir="auto"
                                 title={displayName}
-                                className="block max-w-[380px] truncate text-xs font-semibold leading-5 text-gray-900"
+                                className="block max-w-[380px] truncate text-xs font-semibold leading-5 text-slate-900"
                               >
                                 {displayName}
                               </span>

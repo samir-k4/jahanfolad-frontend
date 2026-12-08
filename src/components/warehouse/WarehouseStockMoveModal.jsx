@@ -113,11 +113,11 @@ function MoveRowItem({
   const availableStock = availableStockOf(selectedInvItem, targetBranchId);
   const isVariable = selectedInvItem?.weight_type === "variable";
   return (
-    <div className="p-3 bg-gray-50/70 border border-gray-200 rounded-card flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+    <div className="p-3 bg-gray-50/70 border border-gray-200 rounded-card flex flex-wrap items-center gap-2.5">
       <span className="font-mono text-gray-400 text-caption-text w-6 text-center shrink-0 hidden md:block">
         {index + 1}
       </span>
-      <div className="w-full md:w-48 shrink-0">
+      <div className="w-full shrink-0 md:w-36">
         <SearchableSelect
           options={categoryOptions}
           value={row.category_id || "all"}
@@ -130,7 +130,7 @@ function MoveRowItem({
           buttonClassName="py-2 px-2.5 text-table-cell-text font-medium rounded-input"
         />
       </div>
-      <div className="flex-1 min-w-[200px]">
+      <div className="w-full min-w-0 shrink-0 md:w-52">
         <SearchableSelect
           options={rowProducts}
           value={row.product_id}
@@ -142,13 +142,24 @@ function MoveRowItem({
           getOptionValue={(inv) => inv.product_id}
           buttonClassName="py-2 px-2.5 text-table-cell-text font-medium rounded-input"
         />
-        <div className="mt-1 px-2 text-caption-text text-gray-600 font-mono">
-          {selectedInvItem?.weight_type === "variable"
-            ? "وزن متغیر"
-            : `${t("stock.colCartonWeight")}: ${selectedInvItem?.weight || "—"}`}
-        </div>
       </div>
-      <div className="w-full md:w-48 shrink-0 flex items-center space-x-2 space-x-reverse">
+      <div className="w-full shrink-0 md:w-40">
+        <input
+          type="text"
+          readOnly
+          aria-label={t("stock.colCartonWeight")}
+          value={
+            isVariable
+              ? "وزن متغیر"
+              : selectedInvItem?.weight
+                ? `${t("stock.colCartonWeight")}: ${selectedInvItem.weight}`
+                : ""
+          }
+          placeholder={t("stock.colCartonWeight")}
+          className="w-full bg-white border border-gray-300 rounded-input px-3 py-2 text-table-cell-text text-gray-800 font-medium outline-none shadow-xs"
+        />
+      </div>
+      <div className="w-full md:w-56 shrink-0 flex flex-wrap items-center gap-2">
         <input
           type="number"
           min={isVariable ? "0.001" : "1"}
@@ -162,7 +173,7 @@ function MoveRowItem({
           onChange={(e) => updateRow(row.id, "quantity", e.target.value)}
           placeholder={label("qtyPlaceholder")}
           required
-          className="flex-1 min-w-0 w-full bg-white border border-gray-300 rounded-input px-3 py-2 text-table-cell-text text-gray-900 font-bold font-mono outline-none focus:border-slate-800 placeholder:text-placeholder-text shadow-xs"
+          className="w-32 max-w-full shrink-0 bg-white border border-gray-300 rounded-input px-3 py-2 text-table-cell-text text-gray-900 font-bold font-mono outline-none focus:border-slate-800 placeholder:text-placeholder-text shadow-xs"
           dir="ltr"
         />
         {isVariable && (
@@ -352,7 +363,7 @@ export default function WarehouseStockMoveModal({
       className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs font-sans"
       dir="rtl"
     >
-      <div className="w-full max-w-3xl rounded-xl border border-gray-200 bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
+      <div className="w-full min-w-4xl max-w-5xl rounded-xl border border-gray-200 bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
         <div className="bg-white px-6 py-4 flex items-center justify-between shrink-0 border-b border-gray-200">
           <div className="flex items-center space-x-3 space-x-reverse">
             <div
