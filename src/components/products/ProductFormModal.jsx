@@ -152,7 +152,7 @@ export default function ProductFormModal({
   const handleConfirmDelete = () => {
     setShowDeleteModal(false);
     onClose();
-    onDelete?.(product);
+    onDelete?.(product, true);
   };
   if (!isOpen || (isEdit && !product)) return null;
   const Icon = config.icon;

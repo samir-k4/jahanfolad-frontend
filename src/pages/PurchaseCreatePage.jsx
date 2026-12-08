@@ -210,12 +210,12 @@ export default function PurchaseCreatePage() {
             </div>
             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-gray-100 pt-5 sm:grid-cols-2 lg:grid-cols-3">
               <div className="min-w-0 w-full">
-                <label className="mb-1.5 block text-xs font-bold text-gray-800">نوع مصرف <span className="text-rose-500">*</span></label>
+                <label className="mb-1.5 block text-xs font-bold text-gray-800">نوعیت مصارف <span className="text-rose-500">*</span></label>
                 <CustomDropdown
                   value={form.expense_type_id}
                   onChange={(value) => setForm((current) => ({ ...current, expense_type_id: value, expense_category_id: "" }))}
                   options={expenseTypes.map((type) => ({ value: String(type.id), label: type.name }))}
-                  placeholder="انتخاب نوع مصرف..."
+                  placeholder="انتخاب نوعیت مصارف..."
                   buttonClassName={dropdownClass}
                   className="w-full"
                   width="w-full"
@@ -223,12 +223,12 @@ export default function PurchaseCreatePage() {
                 />
               </div>
               <div className="min-w-0 w-full">
-                <label className="mb-1.5 block text-xs font-bold text-gray-800">دسته‌بندی مصرف <span className="text-rose-500">*</span></label>
+                <label className="mb-1.5 block text-xs font-bold text-gray-800">کتگوری مصارف <span className="text-rose-500">*</span></label>
                 <CustomDropdown
                   value={form.expense_category_id}
                   onChange={(value) => update("expense_category_id", value)}
                   options={categoryOptions}
-                  placeholder={form.expense_type_id ? "انتخاب دسته‌بندی..." : "ابتدا نوع مصرف را انتخاب کنید"}
+                  placeholder={form.expense_type_id ? "انتخاب کتگوری مصارف..." : "ابتدا نوعیت مصارف را انتخاب کنید"}
                   disabled={!form.expense_type_id}
                   buttonClassName={dropdownClass}
                   className="w-full"

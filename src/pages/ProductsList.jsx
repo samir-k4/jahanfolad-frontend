@@ -28,6 +28,7 @@ export default function ProductsList() {
   const [editProduct, setEditProduct] = useState(null);
   const [editCategory, setEditCategory] = useState(null);
   const [detailsProduct, setDetailsProduct] = useState(null);
+  const [deletingProduct, setDeletingProduct] = useState(false);
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
@@ -87,45 +88,56 @@ export default function ProductsList() {
       );
     }
   };
-  const handleDeleteProduct = (target) => {
+  const deleteProduct = async (target) => {
+    if (!target || deletingProduct) return;
+    setDeletingProduct(true);
+    try {
+      const result = await apiFetch(`/products/${target.id}`, {
+        method: "DELETE",
+      });
+      showToast.success(result?.message || t("messages.deleteSuccess"));
+    } catch (err) {
+      const stockLocations = err?.data?.stock_by_branch;
+      const stockDetails = Array.isArray(stockLocations)
+        ? stockLocations
+            .map(({ branch_name, quantity }) =>
+              t("messages.deleteBlockedStockLocation", {
+                branch: branch_name,
+                quantity,
+              }),
+            )
+            .join("، ")
+        : "";
+      const hiddenStockDetails = err?.data?.has_unlisted_stock
+        ? t("messages.deleteBlockedUnlistedStock")
+        : "";
+      const errorMessage = getCleanErrorMessage(err, t("messages.deleteError"));
+      showToast.error(
+        [errorMessage, stockDetails, hiddenStockDetails]
+          .filter(Boolean)
+          .join(" "),
+      );
+    } finally {
+      setDeletingProduct(false);
+      void loadData();
+    }
+  };
+  const handleDeleteProduct = (target, alreadyConfirmed = false) => {
     if (!target) return;
     closeForm();
+    if (alreadyConfirmed) {
+    void deleteProduct(target);
+    return;
+    }
     const formattedName = formatProductName(target.name);
     setProducts((prev) => prev.filter((p) => p.id !== target.id));
     showToast.undo(t("messages.deleteUndo", { name: formattedName }), {
-      duration: 4000,
-      onUndo: () => {
-        loadData();
-        showToast.info(t("messages.deleteCancelled", { name: formattedName }));
-      },
-      onConfirm: async () => {
-        try {
-          await apiFetch(`/products/${target.id}`, { method: "DELETE" });
-        } catch (err) {
-          const stockLocations = err?.data?.stock_by_branch;
-          const stockDetails = Array.isArray(stockLocations)
-            ? stockLocations
-                .map(({ branch_name, quantity }) =>
-                  t("messages.deleteBlockedStockLocation", {
-                    branch: branch_name,
-                    quantity,
-                  }),
-                )
-                .join("، ")
-            : "";
-          const hiddenStockDetails = err?.data?.has_unlisted_stock
-            ? t("messages.deleteBlockedUnlistedStock")
-            : "";
-          const errorMessage = getCleanErrorMessage(err, t("messages.deleteError"));
-          showToast.error(
-            [errorMessage, stockDetails, hiddenStockDetails]
-              .filter(Boolean)
-              .join(" "),
-          );
-        } finally {
-          loadData();
-        }
-      },
+    duration: 4000,
+    onUndo: () => {
+      void loadData();
+      showToast.info(t("messages.deleteCancelled", { name: formattedName }));
+    },
+    onConfirm: () => deleteProduct(target),
     });
   };
   const filteredCategories = useMemo(() => {

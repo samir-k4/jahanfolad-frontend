@@ -16,7 +16,7 @@ import CustomDropdown from "../common/CustomDropdown";
 const DOMAIN_OPTIONS = [
   { value: "product_category", label: "دسته‌بندی محصولات (Product Category)" },
   { value: "expense_type", label: "نوعیت مصارف (Expense Type)" },
-  { value: "expense_category", label: "سرفصل مصارف شرکت (Expense Category)" },
+  { value: "expense_category", label: "کتگوری مصارف (Expense Category)" },
   { value: "job_category", label: "دسته پرسونل (Job Category)" },
   { value: "job_position", label: "عنوان و سمت شغلی (Job Position)" },
   { value: "warehouse_category", label: "دسته‌بندی گدام و انبار (Warehouse Category)" },
@@ -102,7 +102,7 @@ export default function CategoryFormModal({
     }
 
     if (formData.domain === "expense_category" && !formData.expense_type_id) {
-      setError("لطفاً نوعیت مصرف مربوطه را انتخاب نمایید.");
+      setError("لطفاً نوعیت مصارف مربوطه را انتخاب نمایید.");
       return;
     }
 
@@ -231,19 +231,19 @@ export default function CategoryFormModal({
           {formData.domain === "expense_category" && (
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
-                نوعیت مصرف مربوطه (Expense Type) <span className="text-rose-600">*</span>
+                نوعیت مصارف مربوطه (Expense Type) <span className="text-rose-600">*</span>
               </label>
               <SearchableSelect
                 options={expenseTypeOptions}
                 value={formData.expense_type_id}
                 onChange={(val) => setFormData({ ...formData, expense_type_id: val })}
-                placeholder="انتخاب نوعیت مصرف..."
-                searchPlaceholder="جستجوی نوعیت..."
+                placeholder="انتخاب نوعیت مصارف..."
+                searchPlaceholder="جستجوی نوعیت مصارف..."
                 usePortal={true}
                 buttonClassName="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium bg-slate-50 focus:bg-white outline-none"
               />
               <p className="text-[10px] text-slate-500 mt-1">
-                مثلاً سرفصل «معاشات» به نوعیت «مصارف ماهانه» تعلق می‌گیرد.
+                مثلاً کتگوری «معاشات» به نوعیت مصارف «مصارف ماهانه» تعلق می‌گیرد.
               </p>
             </div>
           )}
@@ -411,9 +411,9 @@ export default function CategoryFormModal({
                 className="w-4 h-4 mt-0.5 rounded-sm text-blue-600 focus:ring-blue-500 border-gray-300 cursor-pointer"
               />
               <label htmlFor="is_locked" className="text-xs font-bold text-slate-700 cursor-pointer">
-                محافظت از این سرفصل در برابر حذف
+                محافظت از این کتگوری مصارف در برابر حذف
                 <span className="block text-[11px] text-slate-500 font-normal mt-0.5">
-                  سرفصل محافظت‌شده فقط با غیرفعال‌سازی قابل مدیریت است.
+                  کتگوری مصارف محافظت‌شده فقط با غیرفعال‌سازی قابل مدیریت است.
                 </span>
               </label>
             </div>

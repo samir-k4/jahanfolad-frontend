@@ -13,6 +13,7 @@ const PORTRAIT_SHEET_WIDTH_PX = 794;
 const orDash = (value) => (value === null || value === undefined || value === "" ? "—" : value);
 export default function ExpenseDetailsModal({ isOpen, expense, onClose }) {
   const { t } = useTranslation("expenses");
+  const { t: tc } = useTranslation("common");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const source = expense?.source_document || null;
   const buildPayload = useCallback(() => source?.params ?? {}, [source]);
@@ -23,7 +24,7 @@ export default function ExpenseDetailsModal({ isOpen, expense, onClose }) {
     [t("detailsModal.voucher"), expense.voucher_no || `#${expense.id}`],
     [t("detailsModal.date"), formatShamsiDate(expense.shamsi_date)],
     [t("detailsModal.time"), formatTimeDari(expense.expense_time)],
-    [t("detailsModal.type"), expense.expense_type_name],
+    [tc("navigation.pages.expenseTypes"), expense.expense_type_name],
     [t("table.category"), expense.category_title],
     [t("detailsModal.source"), expense.source_title],
     [t("detailsModal.vault"), expense.vault_name],

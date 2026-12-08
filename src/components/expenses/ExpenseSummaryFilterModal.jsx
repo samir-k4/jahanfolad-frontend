@@ -88,7 +88,7 @@ export default function ExpenseSummaryFilterModal({ isOpen, onClose, onShow }) {
             </div>
             <div>
               <h3 className="text-section-title font-bold text-content-strong">فیلتر و استخراج راپور مصارف</h3>
-              <p className="text-caption-text text-content-subtle">تمام نوعیت‌ها و سرفصل‌های مصارف</p>
+              <p className="text-caption-text text-content-subtle">تمام نوعیت‌ها و کتگوری‌های مصارف</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="rounded-btn p-1.5 text-content-faint hover:bg-surface-subtle" aria-label="بستن">
@@ -99,20 +99,20 @@ export default function ExpenseSummaryFilterModal({ isOpen, onClose, onShow }) {
         <div className="min-h-0 flex-1 overflow-y-auto p-5 lg:overflow-hidden">
           <div className="grid grid-cols-1 gap-5 lg:h-full lg:grid-cols-2">
             <div className="order-1 min-h-0 lg:order-2 lg:overflow-y-auto lg:pr-1">
-              <FilterSection title="شمول سرفصل‌های مصرف" badge={categoryScope === "all" ? "تمام سرفصل‌ها" : `${selectedCategoryIds.length} سرفصل`}>
+              <FilterSection title="شمول کتگوری‌های مصارف" badge={categoryScope === "all" ? "تمام کتگوری‌های مصارف" : `${selectedCategoryIds.length} کتگوری`}>
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => { setCategoryScope("all"); clearCategories(); }} className={`rounded-btn border px-3 py-2 text-label-text font-bold ${categoryScope === "all" ? "border-slate-800 bg-slate-800 text-white" : "border-line-strong bg-surface text-content-body"}`}>
-                    تمام سرفصل‌ها
+                    تمام کتگوری‌های مصارف
                   </button>
                   <button type="button" onClick={() => setCategoryScope("selected")} className={`rounded-btn border px-3 py-2 text-label-text font-bold ${categoryScope === "selected" ? "border-slate-800 bg-slate-800 text-white" : "border-line-strong bg-surface text-content-body"}`}>
-                    انتخاب بعضی سرفصل
+                    انتخاب بعضی کتگوری‌ها
                   </button>
                 </div>
                 {categoryScope === "selected" ? (
                   <>
                     <div className="relative">
                       <Search size={15} className="absolute right-3 top-2.5 text-content-faint" />
-                      <input value={categorySearch} onChange={(event) => setCategorySearch(event.target.value)} placeholder="جستجوی سرفصل..." className="w-full rounded-input border border-line-strong bg-surface py-2 pr-9 pl-3 text-xs text-content-body outline-none focus:border-accent" />
+                      <input value={categorySearch} onChange={(event) => setCategorySearch(event.target.value)} placeholder="جستجوی کتگوری مصارف..." className="w-full rounded-input border border-line-strong bg-surface py-2 pr-9 pl-3 text-xs text-content-body outline-none focus:border-accent" />
                     </div>
                     <div className="flex justify-between text-caption-text">
                       <button type="button" onClick={selectAllCategories} className="text-accent-strong">انتخاب همه</button>
@@ -128,12 +128,12 @@ export default function ExpenseSummaryFilterModal({ isOpen, onClose, onShow }) {
                           </button>
                         );
                       })}
-                      {!visibleCategories.length && <p className="p-5 text-center text-caption-text text-content-muted">سرفصلی یافت نشد.</p>}
+                      {!visibleCategories.length && <p className="p-5 text-center text-caption-text text-content-muted">کتگوری‌ای یافت نشد.</p>}
                     </div>
                   </>
                 ) : (
                   <div className="flex min-h-[300px] items-center justify-center text-body-text text-content-muted">
-                    تمام سرفصل‌های مصرف در راپور شامل می‌شوند.
+                    تمام کتگوری‌های مصارف در راپور شامل می‌شوند.
                   </div>
                 )}
               </FilterSection>

@@ -23,7 +23,6 @@ import {
   MapPin,
   DollarSign,
   Printer,
-  ChevronLeft,
   Upload,
   Image as ImageIcon,
   Eye,
@@ -31,8 +30,9 @@ import {
   Lock,
   LockOpen,
   User,
+  X,
 } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import UserFormModal from "../components/settings/UserFormModal";
 import PasswordResetResultModal from "../components/settings/PasswordResetResultModal";
 import CategoryFormModal from "../components/settings/CategoryFormModal";
@@ -190,6 +190,9 @@ export default function SettingsPage() {
   const [loadingCategories, setLoadingCategories] = useState(false);
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [categoryToReassign, setCategoryToReassign] = useState(null);
+  const [replacementCategoryId, setReplacementCategoryId] = useState("");
+  const [reassigningCategory, setReassigningCategory] = useState(false);
   const [modalDefaultDomain, setModalDefaultDomain] = useState("expense");
   const {
     settings: companySettings,
@@ -429,18 +432,46 @@ export default function SettingsPage() {
       notify("error", e.message);
     }
   };
-  const handleDeleteCategory = async (cat) => {
-    if (!window.confirm(t("categories.confirmDelete", { name: cat.name }))) return;
+  const deleteCategory = async (cat, replacementId = "") => {
     try {
       const targetDomain = cat._domain || catDomainFilter;
+      const options = { method: "DELETE" };
+      if (replacementId) options.body = { replacement_id: replacementId };
       const data = await apiFetch(
         `/categories/${encodeURIComponent(targetDomain)}/${cat.id}`,
-        { method: "DELETE" },
+        options,
       );
       notify("success", data?.message || t("message.categoryDeleted"));
+      setCategoryToReassign(null);
+      setReplacementCategoryId("");
       fetchCategories();
+      return true;
     } catch (e) {
+      if (e?.data?.requires_replacement && !replacementId) {
+        setCategoryToReassign(cat);
+        setReplacementCategoryId("");
+        return false;
+      }
       notify("error", e.message);
+      return false;
+    }
+  };
+  const handleDeleteCategory = async (cat) => {
+    if (cat._domain === "expense_category" && cat.can_delete === false) {
+      setCategoryToReassign(cat);
+      setReplacementCategoryId("");
+      return;
+    }
+    if (!window.confirm(t("categories.confirmDelete", { name: cat.name }))) return;
+    await deleteCategory(cat);
+  };
+  const handleReassignExpenseCategory = async () => {
+    if (!categoryToReassign || !replacementCategoryId || reassigningCategory) return;
+    setReassigningCategory(true);
+    try {
+      await deleteCategory(categoryToReassign, replacementCategoryId);
+    } finally {
+      setReassigningCategory(false);
     }
   };
   const handleSaveSettings = async (e) => {
@@ -531,6 +562,16 @@ export default function SettingsPage() {
       c.job_category?.name?.toLowerCase().includes(s)
     );
   });
+  const replacementExpenseCategories = categoryToReassign
+    ? categories.filter(
+        (category) =>
+          category._domain === "expense_category" &&
+          String(category.id) !== String(categoryToReassign.id) &&
+          String(category.expense_type_id) ===
+            String(categoryToReassign.expense_type_id) &&
+          category.is_active !== false,
+      )
+    : [];
   const userActions = (u) => (
     <div className="flex items-center justify-center gap-1.5">
       <TooltipButton
@@ -577,45 +618,45 @@ export default function SettingsPage() {
     </div>
   );
   return (
-    <div className="w-full space-y-3.5 font-sans" dir="rtl">
-      <div className={`${PANEL_CLASS} px-4 py-3`}>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <Link
-              to="/"
-              className="text-caption-text text-gray-400 hover:text-gray-600 font-medium inline-flex items-center gap-1 transition-colors"
-            >
-              <ChevronLeft size={12} />
-              <span>{t("permission.backToDashboard", { ns: "common" })}</span>
-            </Link>
-            <h1 className="text-xl font-bold text-gray-800 tracking-tight mt-1">
-              {activeTab === "profile" ? t("navigation.profile", { ns: "common" }) : t("page.title")}
-            </h1>
-          </div>
-          {activeTab !== "profile" && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={handleDownloadBackup} className={SECONDARY_BTN_CLASS}>
-                <Download size={15} className="text-gray-500" />
-                <span>{t("action.backup")}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveSettings}
-                disabled={savingSettings}
-                className={PRIMARY_BTN_CLASS}
-              >
-                <Save size={15} />
-                <span>{savingSettings ? t("action.saving") : t("actions.saveChanges", { ns: "common" })}</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-        <div className="lg:col-span-3 xl:col-span-2 lg:sticky lg:top-24">
-          <nav
-            className={`${PANEL_CLASS} p-1.5 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible`}
+    <div className="w-full space-y-5 font-sans" dir="rtl">
+      <header className="border-b border-gray-200 pb-4">
+        <h1 className="mt-1 text-xl font-bold tracking-tight text-gray-900">
+          {t("page.title")}
+        </h1>
+        <p className="mt-1 text-caption-text leading-relaxed text-gray-500">
+          {activeTab === "profile" ? t("profile.subtitle") : t(`tab.${activeTab}.desc`)}
+        </p>
+      </header>
+
+      {visibleTabIds.length > 1 && (
+        <div className="lg:hidden">
+          <label
+            htmlFor="settings-section"
+            className="mb-1.5 block text-caption-text font-bold text-gray-600"
           >
+            {t("tabNavigation.mobileLabel")}
+          </label>
+          <select
+            id="settings-section"
+            value={activeTab}
+            onChange={(event) => setActiveTab(event.target.value)}
+            className={`${INPUT_CLASS} bg-white font-semibold`}
+          >
+            {visibleTabIds.map((tabId) => (
+              <option key={tabId} value={tabId}>
+                {t(`tab.${tabId}.label`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {visibleTabIds.length > 1 && (
+        <nav
+          aria-label={t("tabNavigation.ariaLabel")}
+          className="hidden border-b border-gray-200 pb-3 lg:block"
+        >
+          <div className="flex flex-wrap items-center gap-1">
             {visibleTabIds.map((tabId) => {
               const Icon = TAB_ICONS[tabId];
               const isActive = activeTab === tabId;
@@ -623,21 +664,27 @@ export default function SettingsPage() {
                 <button
                   key={tabId}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setActiveTab(tabId)}
-                  className={`shrink-0 lg:w-full text-right px-3 py-2 rounded-btn flex items-center gap-2 transition-colors cursor-pointer text-btn-text ${
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-right text-btn-text transition-colors ${
                     isActive
-                      ? "bg-slate-800 text-white font-bold"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium"
+                      ? "bg-slate-900 font-bold text-white"
+                      : "font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                 >
-                  <Icon size={16} className={isActive ? "text-white" : "text-gray-400"} />
+                  <Icon
+                    size={15}
+                    className={isActive ? "text-white" : "text-gray-400"}
+                  />
                   <span className="whitespace-nowrap">{t(`tab.${tabId}.label`)}</span>
                 </button>
               );
             })}
-          </nav>
-        </div>
-        <div className="lg:col-span-9 xl:col-span-10 min-w-0">
+          </div>
+        </nav>
+      )}
+
+      <div className="min-w-0">
           {activeTab === "profile" && <ProfileSettingsTab />}
           {activeTab === "users" && (
             <div className={PANEL_CLASS}>
@@ -1002,14 +1049,14 @@ export default function SettingsPage() {
                                       tooltip={
                                         cat.is_locked
                                           ? "این سرفصل محافظت شده و قابل حذف نیست."
-                                          : cat.can_delete === false
-                                            ? "این سرفصل در اسناد مصرف استفاده شده است؛ ابتدا آن را غیرفعال کنید."
+                                          : cat._domain === "expense_category" && cat.can_delete === false
+                                            ? t("categories.tooltip.reassignDelete")
                                             : t("categories.tooltip.delete")
                                       }
-                                      disabled={cat.is_locked || cat.can_delete === false}
+                                      disabled={cat.is_locked}
                                       onClick={() => handleDeleteCategory(cat)}
                                       className={`border ${
-                                        cat.is_locked || cat.can_delete === false
+                                        cat.is_locked
                                           ? "bg-slate-100 text-slate-500 border-slate-300"
                                           : "bg-white text-gray-500 border-gray-300 hover:text-rose-600 hover:border-rose-300"
                                       }`}
@@ -1518,7 +1565,6 @@ export default function SettingsPage() {
               </div>
             </div>
           )}
-        </div>
       </div>
       <UserFormModal
         isOpen={userModalOpen}
@@ -1549,6 +1595,111 @@ export default function SettingsPage() {
           fetchCategories();
         }}
       />
+      {categoryToReassign && (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-3 font-sans backdrop-blur-xs sm:p-4"
+          dir="rtl"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="expense-category-reassignment-title"
+        >
+          <div className="w-full max-w-lg overflow-hidden rounded-modal bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={18} className="text-amber-600" />
+                <h2
+                  id="expense-category-reassignment-title"
+                  className="text-section-title font-bold text-gray-900"
+                >
+                  {t("categories.reassignTitle")}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryToReassign(null);
+                  setReplacementCategoryId("");
+                }}
+                disabled={reassigningCategory}
+                aria-label={t("categories.reassignCancel")}
+                className="rounded-btn p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+              >
+                <X size={17} />
+              </button>
+            </div>
+            <div className="space-y-4 p-5">
+              <p className="text-body-text leading-6 text-gray-700">
+                {t("categories.reassignDescription", {
+                  name: categoryToReassign.name,
+                  count:
+                    categoryToReassign.usage_count ??
+                    categoryToReassign.expenses_count ??
+                    0,
+                })}
+              </p>
+              <div>
+                <label
+                  htmlFor="replacement-expense-category"
+                  className="mb-1.5 block text-label-text font-bold text-gray-800"
+                >
+                  {t("categories.reassignLabel")}
+                </label>
+                {replacementExpenseCategories.length > 0 ? (
+                  <select
+                    id="replacement-expense-category"
+                    value={replacementCategoryId}
+                    onChange={(event) =>
+                      setReplacementCategoryId(event.target.value)
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="">{t("categories.reassignPlaceholder")}</option>
+                    {replacementExpenseCategories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="rounded-card bg-amber-50 p-3 text-caption-text text-amber-900">
+                    {t("categories.reassignNoOptions")}
+                  </p>
+                )}
+              </div>
+              <p className="text-caption-text leading-5 text-gray-500">
+                {t("categories.reassignHint")}
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-gray-200 bg-gray-50 px-5 py-3.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryToReassign(null);
+                  setReplacementCategoryId("");
+                }}
+                disabled={reassigningCategory}
+                className={SECONDARY_BTN_CLASS}
+              >
+                {t("categories.reassignCancel")}
+              </button>
+              <button
+                type="button"
+                onClick={handleReassignExpenseCategory}
+                disabled={
+                  reassigningCategory ||
+                  !replacementCategoryId ||
+                  replacementExpenseCategories.length === 0
+                }
+                className={PRIMARY_BTN_CLASS}
+              >
+                {reassigningCategory
+                  ? t("categories.reassigning")
+                  : t("categories.reassignConfirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

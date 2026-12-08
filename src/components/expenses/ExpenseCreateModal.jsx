@@ -50,6 +50,7 @@ export default function ExpenseCreateModal({
 }) {
   useBodyScrollLock(isOpen);
   const { t: tx } = useTranslation("expenses");
+  const { t: tc } = useTranslation("common");
   const currencyOptions = [
     { value: "AFN", label: tx("createModal.currencyAfn") },
     { value: "USD", label: tx("createModal.currencyUsd") },
@@ -286,7 +287,7 @@ export default function ExpenseCreateModal({
           {expenseType && (
             <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200">
               <div className="min-w-0">
-                <span className="block text-[10px] font-bold text-amber-800">{tx("createModal.typeLabel")}</span>
+                <span className="block text-[10px] font-bold text-amber-800">{tc("navigation.pages.expenseTypes")}</span>
                 <span className="block text-xs font-black text-amber-900 truncate">
                   {expenseType.name}
                 </span>
