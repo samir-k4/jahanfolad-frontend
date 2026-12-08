@@ -6,6 +6,20 @@
   "list": {
     "addProductButton": "ثبت محصول جدید",
     "searchPlaceholder": "جستجو در نام محصولات یا دسته‌بندی...",
+    "searchLabel": "جستجوی محصول",
+    "clearSearch": "پاک‌کردن جستجو",
+    "filtersLabel": "جستجو و فیلتر محصولات",
+    "filters": {
+      "all": "همه",
+      "active": "فعال",
+      "inactive": "غیرفعال"
+    },
+    "visibleProducts": "نمایش {{count}} محصول",
+    "productLabel": "نام محصول",
+    "weightLabel": "وزن بسته",
+    "thresholdLabel": "حد هشدار",
+    "retry": "تلاش دوباره",
+    "clearFilters": "پاک‌کردن جستجو و فیلتر",
     "categoryUnitLabel": "واحد",
     "colIndex": "#",
     "colProduct": "محصول",
